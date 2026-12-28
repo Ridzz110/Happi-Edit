@@ -1,0 +1,8 @@
+Walkthrough video URL
+=====================
+
+Add your final 3-5 minute video link here (unlisted Loom/YouTube):
+
+https://...
+
+The script is in VIDEO_SCRIPT.md. It covers the main flow, what works, what was intentionally deprioritized, key implementation decisions, and AI use.

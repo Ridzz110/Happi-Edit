@@ -4,9 +4,21 @@ A lightweight collaborative document editor: Next.js (App Router, TypeScript), T
 
 ## Status
 
-Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, debounced autosave with version checks, sharing (share by email, list access, remove access), import (.txt/.md/.docx up to 2 MB, parsed in the browser and stored as Tiptap JSON), and owner-only deletion from the dashboard rows and editor header with a confirmation dialog.
+Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, debounced autosave with version checks, sharing (share by email, list access, remove access), import (.txt/.md/.docx up to 2 MB, parsed in the browser and stored as Tiptap JSON), owner-only deletion from the dashboard rows and editor header with a confirmation dialog, and shadcn dialogs for share/import/delete.
 
-Not yet: final manual pass, submission docs, and the video script (step 7).
+Not yet: a final logged-in click-through of the dialogs (the actions and RLS are covered by tests), the live Vercel URL and video URL placeholders, and any final manual polish.
+
+## Test accounts (demo-only)
+
+Seeded by hand; there is no signup. These passwords are demo-only and should not be reused.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| A — owner | `user1@gmail.com` | `zxcv1[]` |
+| B — editor | `userb@gmail.com` | `zxcv2[]` |
+| C — stranger | `userc@gmail.com` | `zxcv3[]` |
+
+Use A to create/share/delete, B to open a shared document and edit it, and C to verify no access.
 
 ## Testing
 
@@ -23,9 +35,9 @@ TEST_C_EMAIL=
 TEST_C_PASSWORD=
 ```
 
-The test creates and deletes its own document and skips when the env file is missing.
+The test creates and deletes its own document and skips when the env file is missing. It uses the accounts above.
 
-`pnpm test:import` runs the import unit tests: `.txt` line breaks/escaping, markdown headings/lists, `.docx` headings/lists/underline (using `tests/fixtures/sample.docx`), and rejection of unsupported, oversized, empty/unreadable files. `pnpm test` runs both suites.
+`pnpm test:import` runs the import unit tests: `.txt` line breaks/escaping, markdown headings/lists, `.docx` headings/lists/underline (using `tests/fixtures/sample.docx`), and rejection of unsupported, oversized, empty/unreadable files. `pnpm test` runs both suites (21 tests currently: 14 RLS + 7 import).
 
 ## Local development
 
@@ -40,7 +52,7 @@ Open http://localhost:3000.
 
 ## Import
 
-The dashboard's **Import file** button opens a dialog that lists the supported formats and the 2 MB limit. Files are parsed in the browser:
+**Supported:** `.txt`, `.md`, `.docx`; maximum 2 MB per file. The dashboard's **Import file** button opens a dialog that lists the supported formats and the 2 MB limit. Files are parsed in the browser:
 
 - `.txt` is HTML-escaped and split into one paragraph per line, preserving line breaks and blank lines.
 - `.md` is parsed with `marked`.
@@ -62,6 +74,14 @@ Copy `.env.example` to `.env.local` and fill in the Supabase URL and publishable
 - `pnpm test:import` — import unit tests
 - `pnpm test:rls` — RLS access test (needs `.env.test.local`)
 
-## Deployment
+## Live deployment
 
-Vercel (Hobby). Environment variables are set in the Vercel project; the browser talks to Supabase with the publishable key only.
+Live URL: `<add your Vercel production URL here>`
+
+Vercel (Hobby). Environment variables are set in the Vercel project; the browser talks to Supabase with the publishable key only. The source repo is `Ridzz110/Happi-Edit`.
+
+## What comes next (2–4 hours)
+
+- Real-time collaboration (presence/cursors) with Supabase Realtime or a WebSocket provider.
+- Version history/restore and export to PDF or Markdown.
+- Playwright browser tests for the share/import/delete dialogs and error states, plus an accessibility/responsive pass.
