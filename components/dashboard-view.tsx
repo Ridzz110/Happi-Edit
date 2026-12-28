@@ -6,11 +6,8 @@ import { useState } from "react";
 import DeleteDocumentButton from "@/components/delete-document-button";
 import ImportDialog from "@/components/import-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  createDocumentAction,
-  deleteDocumentAction,
-  signOut,
-} from "@/app/dashboard/actions";
+import SignOutDialog from "@/components/sign-out-dialog";
+import { createDocumentAction, deleteDocumentAction } from "@/app/dashboard/actions";
 
 type DocItem = {
   id: string;
@@ -67,11 +64,7 @@ export default function DashboardView({
         </h1>
         <div className="flex items-center gap-3">
           <span className="text-sm text-zinc-500">{email}</span>
-          <form action={signOut}>
-            <Button type="submit" variant="ghost" size="sm">
-              Sign out
-            </Button>
-          </form>
+          <SignOutDialog />
         </div>
       </header>
 

@@ -23,6 +23,7 @@ Demo accounts (demo-only): A owner `user1@gmail.com` / `zxcv1[]`; B editor `user
 - `components/document-editor.tsx`
 - `components/import-dialog.tsx`
 - `components/share-dialog.tsx`
+- `components/sign-out-dialog.tsx`
 - `components/ui/alert.tsx`
 - `components/ui/button.tsx`
 - `components/ui/dialog.tsx`

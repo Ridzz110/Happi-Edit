@@ -27,7 +27,7 @@ Demo accounts: A owner `user1@gmail.com` / `zxcv1[]`; B editor `userb@gmail.com`
 
 ## 3:15–4:00 — What works / what was cut
 
-"Working end to end: login, create/rename/edit/reopen, autosave with Saving/Saved/Error, share by email with an access list and removal, import .txt/.md/.docx up to 2 MB, owner-only delete with confirmation, and the A/B/C RLS tests. Deliberately out of scope: real-time collaboration, comments, version history, attachments, images, tables, and viewer/editor roles. The dialogs are covered by the RLS and import unit tests; a final logged-in click-through is the remaining manual check."
+"Working end to end: login, create/rename/edit/reopen, autosave with Saving/Saved/Error, share by email with an access list and removal, import .txt/.md/.docx up to 2 MB, owner-only delete with confirmation, sign out with a warning dialog, and the A/B/C RLS tests. Deliberately out of scope: real-time collaboration, comments, version history, attachments, images, tables, and viewer/editor roles. The dialogs are covered by the RLS and import unit tests; a final logged-in click-through is the remaining manual check."
 
 ## 4:00–4:40 — Key decisions
 

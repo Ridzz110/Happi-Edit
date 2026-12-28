@@ -60,6 +60,10 @@ Running log of the build. Record only what happened; TODO items are left for you
 - Updated README/ARCHITECTURE; added AI_WORKFLOW.md, SUBMISSION.md, walkthrough.txt, VIDEO_SCRIPT.md.
 - Live URL/video URL left as placeholders because they are your deployment/recording links.
 
+## Step 8 — sign-out confirmation
+- Replaced the dashboard's direct sign-out form with `SignOutDialog`: a warning dialog with Cancel/confirm; the confirm submits a form action to the existing `signOut` server action, which redirects to `/login`. Added `components/sign-out-dialog.tsx`; `dashboard-view` no longer imports `signOut` directly.
+- `pnpm lint`, `typecheck`, `build`, and `pnpm test` 22/22 pass.
+
 ## Rejected/changed
 
 - `0002`/`0003` diagnostics: kept `0002` (applied), removed `0003`, used `0004` for the real RLS fix.
@@ -80,7 +84,7 @@ Running log of the build. Record only what happened; TODO items are left for you
 ## Your TODOs (judgments left to you)
 
 - [ ] Fill the live Vercel URL and the walkthrough video URL.
-- [ ] Click through the share/import/delete dialogs in a logged-in browser.
+- [ ] Click through the share/import/delete/sign-out dialogs in a logged-in browser.
 - [ ] Decide whether the UTC date-only format is acceptable (vs. locale-aware).
 - [ ] Confirm the demo-only passwords in the README are appropriate for the assignment.
 - [ ] Review the delete UX/placement and dialog copy.
