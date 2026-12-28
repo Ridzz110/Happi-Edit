@@ -18,16 +18,22 @@ export async function createDocumentAction():
 
   if (!user) return { error: "Not signed in. Please sign in again." };
 
-  // Omit owner_id: the column default auth.uid() sets it, so the row owner is
-  // always the session user and the insert policy cannot mismatch.
-  const { data, error } = await supabase
-    .from("documents")
-    .insert({ title: "Untitled" })
-    .select("id")
-    .single();
+  const insert = (ownerId?: string) =>
+    supabase
+      .from("documents")
+      .insert(
+        ownerId ? { title: "Untitled", owner_id: ownerId } : { title: "Untitled" }
+      )
+      .select("id")
+      .single();
 
-  if (error) return { error: error.message };
-  if (!data) return { error: "Insert returned no row." };
+  const defaultInsert = await insert();
+  if (!defaultInsert.error && defaultInsert.data) return { id: defaultInsert.data.id };
 
-  return { id: data.id };
+  const explicitInsert = await insert(user.id);
+  if (!explicitInsert.error && explicitInsert.data) return { id: explicitInsert.data.id };
+
+  return {
+    error: `Could not create a document. default: ${defaultInsert.error?.message ?? "no row"}; explicit: ${explicitInsert.error?.message ?? "no row"} [${process.env.NEXT_PUBLIC_SUPABASE_URL}]`,
+  };
 }
