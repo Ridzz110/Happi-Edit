@@ -4,7 +4,7 @@ A lightweight collaborative document editor: Next.js (App Router, TypeScript), T
 
 ## Status
 
-Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, debounced autosave with version checks, sharing (share by email, list access, remove access), and import (.txt/.md/.docx up to 2 MB, parsed in the browser and stored as Tiptap JSON).
+Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, debounced autosave with version checks, sharing (share by email, list access, remove access), import (.txt/.md/.docx up to 2 MB, parsed in the browser and stored as Tiptap JSON), and owner-only deletion from the dashboard rows and editor header with a confirmation dialog.
 
 Not yet: final manual pass, submission docs, and the video script (step 7).
 

@@ -2,10 +2,12 @@
 
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import DeleteDocumentButton from "@/components/delete-document-button";
 import { Button } from "@/components/ui/button";
 import ShareDialog from "@/components/share-dialog";
-import { saveDocument } from "@/app/documents/[id]/actions";
+import { deleteDocumentAction, saveDocument } from "@/app/documents/[id]/actions";
 
 type Document = {
   id: string;
@@ -35,6 +37,7 @@ export default function DocumentEditor({
   isOwner,
   ownerEmail,
 }: Props) {
+  const router = useRouter();
   const [title, setTitle] = useState(document.title);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -133,15 +136,25 @@ export default function DocumentEditor({
         >
           ← Dashboard
         </a>
-        <span aria-live="polite" className="text-sm text-zinc-500">
-          {status === "saving"
-            ? "Saving…"
-            : status === "error"
-              ? "Error"
-              : isDirty
-                ? "Unsaved"
-                : "Saved"}
-        </span>
+        <div className="flex items-center gap-3">
+          {isOwner ? (
+            <DeleteDocumentButton
+              documentId={document.id}
+              title={title}
+              action={deleteDocumentAction}
+              onSuccess={() => router.push("/dashboard")}
+            />
+          ) : null}
+          <span aria-live="polite" className="text-sm text-zinc-500">
+            {status === "saving"
+              ? "Saving…"
+              : status === "error"
+                ? "Error"
+                : isDirty
+                  ? "Unsaved"
+                  : "Saved"}
+          </span>
+        </div>
       </div>
 
       <input

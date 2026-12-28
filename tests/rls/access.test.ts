@@ -228,6 +228,31 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
     }
   });
 
+  it("owner can delete a document", async () => {
+    const { data: created, error: createError } = await owner
+      .from("documents")
+      .insert({ title: "Delete me" })
+      .select("id")
+      .single();
+    expect(createError).toBeNull();
+    expect(created?.id).toBeTruthy();
+
+    const { data: deleted, error: deleteError } = await owner
+      .from("documents")
+      .delete()
+      .eq("id", created!.id)
+      .select("id");
+    expect(deleteError).toBeNull();
+    expect(deleted).toHaveLength(1);
+
+    const { data: after, error: readError } = await owner
+      .from("documents")
+      .select("id")
+      .eq("id", created!.id);
+    expect(readError).toBeNull();
+    expect(after ?? []).toHaveLength(0);
+  });
+
   it("C still cannot read A's document", async () => {
     const { data, error } = await stranger.from("documents").select("id").eq("id", docId);
     expect(error).toBeNull();

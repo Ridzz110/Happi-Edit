@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -59,4 +60,30 @@ export async function createDocumentFromImportAction(input: {
   if (!data) return { error: "Insert returned no row." };
 
   return { id: data.id };
+}
+
+export async function deleteDocumentAction(
+  documentId: string,
+): Promise<{ ok: true } | { error: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { error: "Not signed in. Please sign in again." };
+
+  const { data, error } = await supabase
+    .from("documents")
+    .delete()
+    .eq("id", documentId)
+    .eq("owner_id", user.id)
+    .select("id");
+
+  if (error) return { error: "Could not delete the document." };
+  if (!data || data.length === 0) {
+    return { error: "You do not have permission to delete this document." };
+  }
+
+  revalidatePath("/dashboard");
+  return { ok: true };
 }

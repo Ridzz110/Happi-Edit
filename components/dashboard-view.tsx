@@ -3,15 +3,28 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import DeleteDocumentButton from "@/components/delete-document-button";
 import ImportDialog from "@/components/import-dialog";
 import { Button } from "@/components/ui/button";
-import { createDocumentAction, signOut } from "@/app/dashboard/actions";
+import {
+  createDocumentAction,
+  deleteDocumentAction,
+  signOut,
+} from "@/app/dashboard/actions";
 
 type DocItem = {
   id: string;
   title: string;
   updated_at: string;
 };
+
+// UTC date only: server and client must produce the same string to avoid a
+// hydration mismatch from locale/time formatting.
+function formatUpdatedAt(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString().slice(0, 10);
+}
 
 type Props = {
   email: string;
@@ -96,18 +109,27 @@ export default function DashboardView({
         ) : (
           <ul className="mt-3 divide-y divide-zinc-200 rounded-lg border border-zinc-200">
             {owned.map((doc) => (
-              <li key={doc.id}>
+              <li
+                key={doc.id}
+                className="flex items-center justify-between gap-2 px-4 py-3"
+              >
                 <Link
                   href={`/documents/${doc.id}`}
-                  className="block px-4 py-3 hover:bg-zinc-50"
+                  className="min-w-0 flex-1 rounded px-1 py-1 hover:bg-zinc-50"
                 >
                   <span className="block text-sm font-medium text-zinc-900">
                     {doc.title}
                   </span>
                   <span className="block text-xs text-zinc-500">
-                    {new Date(doc.updated_at).toLocaleString()}
+                    {formatUpdatedAt(doc.updated_at)}
                   </span>
                 </Link>
+                <DeleteDocumentButton
+                  documentId={doc.id}
+                  title={doc.title}
+                  action={deleteDocumentAction}
+                  onSuccess={() => router.refresh()}
+                />
               </li>
             ))}
           </ul>
@@ -135,7 +157,7 @@ export default function DashboardView({
                     {doc.title}
                   </span>
                   <span className="block text-xs text-zinc-500">
-                    {new Date(doc.updated_at).toLocaleString()}
+                    {formatUpdatedAt(doc.updated_at)}
                   </span>
                 </Link>
               </li>
