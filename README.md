@@ -4,7 +4,26 @@ A lightweight collaborative document editor: Next.js (App Router, TypeScript), T
 
 ## Status
 
-Early scaffold. There is no authentication or data layer yet — this is the empty app deployed to Vercel as work order step 1.
+Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, and debounced autosave with version checks.
+
+Not yet: sharing UI, .txt/.md/.docx import, and the rest of the test suite.
+
+## Testing
+
+`pnpm test:rls` runs the RLS access test with seeded accounts A, B and C. Create a gitignored `.env.test.local` next to the project:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+TEST_A_EMAIL=
+TEST_A_PASSWORD=
+TEST_B_EMAIL=
+TEST_B_PASSWORD=
+TEST_C_EMAIL=
+TEST_C_PASSWORD=
+```
+
+The test creates and deletes its own document and skips when the env file is missing.
 
 ## Local development
 
