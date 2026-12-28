@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "./actions";
+import DashboardView from "@/components/dashboard-view";
+
+type DocItem = { id: string; title: string; updated_at: string };
 
 export const dynamic = "force-dynamic";
 
@@ -14,24 +16,43 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  return (
-    <main className="mx-auto max-w-2xl px-6 py-12">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900">
-          Dashboard
-        </h1>
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm text-zinc-700"
-          >
-            Sign out
-          </button>
-        </form>
-      </div>
+  const [ownedRes, sharedRes] = await Promise.all([
+    supabase
+      .from("documents")
+      .select("id,title,updated_at")
+      .eq("owner_id", user.id)
+      .order("updated_at", { ascending: false }),
+    supabase
+      .from("document_shares")
+      .select("document_id, documents(id,title,updated_at)")
+      .eq("user_id", user.id),
+  ]);
 
-      <p className="mt-2 text-sm text-zinc-500">{user.email}</p>
-      <p className="mt-8 text-sm text-zinc-500">Document lists are next.</p>
-    </main>
+  if (ownedRes.error || sharedRes.error) {
+    return (
+      <DashboardView
+        email={user.email ?? ""}
+        owned={[]}
+        shared={[]}
+        initialError="Could not load your documents. Please refresh."
+      />
+    );
+  }
+
+  const shared = (sharedRes.data ?? []).flatMap(
+    (row: { documents: DocItem | DocItem[] | null }) => {
+      const doc = row.documents;
+      const item = Array.isArray(doc) ? doc[0] : doc;
+      return item ? [item] : [];
+    }
+  );
+
+  return (
+    <DashboardView
+      email={user.email ?? ""}
+      owned={ownedRes.data ?? []}
+      shared={shared}
+      initialError={null}
+    />
   );
 }
