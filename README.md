@@ -40,7 +40,7 @@ Open http://localhost:3000.
 
 ## Import
 
-The dashboard's **Import file** control accepts `.txt`, `.md`, and `.docx` up to 2 MB. Parsing happens in the browser:
+The dashboard's **Import file** button opens a dialog that lists the supported formats and the 2 MB limit. Files are parsed in the browser:
 
 - `.txt` is HTML-escaped and split into one paragraph per line, preserving line breaks and blank lines.
 - `.md` is parsed with `marked`.

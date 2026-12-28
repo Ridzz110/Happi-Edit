@@ -4,7 +4,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import SharePanel from "@/components/share-panel";
+import ShareDialog from "@/components/share-dialog";
 import { saveDocument } from "@/app/documents/[id]/actions";
 
 type Document = {
@@ -152,7 +152,7 @@ export default function DocumentEditor({
         className="mt-4 w-full bg-transparent text-2xl font-semibold text-zinc-900 outline-none placeholder:text-zinc-400"
       />
 
-      <SharePanel
+      <ShareDialog
         documentId={document.id}
         shares={shares}
         isOwner={isOwner}

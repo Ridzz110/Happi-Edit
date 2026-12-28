@@ -51,6 +51,7 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
   let stranger: SupabaseClient;
   let docId: string;
   let bUserId: string;
+  let bVersion = 0;
 
   beforeAll(async () => {
     owner = await signIn(accounts.A.email!, accounts.A.password!);
@@ -98,6 +99,16 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
     bUserId = data as string;
   });
 
+  it("A cannot share with an unknown email", async () => {
+    const { data, error } = await owner.rpc("share_document", {
+      p_document_id: docId,
+      p_email: "nobody@example.com",
+    });
+    expect(error).not.toBeNull();
+    expect(error?.message).toContain("No account found");
+    expect(data).toBeNull();
+  });
+
   it("B can read and edit A's document after sharing", async () => {
     const { data: current, error: readError } = await editor
       .from("documents")
@@ -107,15 +118,44 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
     expect(readError).toBeNull();
     expect(current?.title).toBe("RLS access test");
 
+    bVersion = (current!.version ?? 1) + 1;
+
     const { data: updated, error: updateError } = await editor
       .from("documents")
-      .update({ title: "Edited by B", version: (current!.version ?? 1) + 1 })
+      .update({ title: "Edited by B", version: bVersion })
       .eq("id", docId)
       .eq("version", current!.version)
       .select("id, title");
     expect(updateError).toBeNull();
     expect(updated).toHaveLength(1);
     expect(updated?.[0].title).toBe("Edited by B");
+  });
+
+  it("B cannot save with a stale version", async () => {
+    const { data: aCurrent, error: aReadError } = await owner
+      .from("documents")
+      .select("version")
+      .eq("id", docId)
+      .single();
+    expect(aReadError).toBeNull();
+
+    const { data: aUpdated, error: aUpdateError } = await owner
+      .from("documents")
+      .update({ title: "Edited by A", version: (aCurrent!.version ?? 1) + 1 })
+      .eq("id", docId)
+      .eq("version", aCurrent!.version)
+      .select("id");
+    expect(aUpdateError).toBeNull();
+    expect(aUpdated).toHaveLength(1);
+
+    const { data: stale, error: staleError } = await editor
+      .from("documents")
+      .update({ title: "Stale edit", version: bVersion })
+      .eq("id", docId)
+      .eq("version", bVersion)
+      .select("id");
+    expect(staleError).toBeNull();
+    expect(stale ?? []).toHaveLength(0);
   });
 
   it("B cannot remove A's share", async () => {
