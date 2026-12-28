@@ -35,6 +35,6 @@ export async function createDocumentAction():
 
   const { data: diag, error: diagError } = await supabase.rpc("debug_document_insert");
   return {
-    error: `Could not create a document. default: ${defaultInsert.error?.message ?? "no row"}; explicit: ${explicitInsert.error?.message ?? "no row"} [${process.env.NEXT_PUBLIC_SUPABASE_URL}] diagnostic: ${diag ?? diagError?.message ?? "unavailable"}`,
+    error: `Could not create a document. default: ${defaultInsert.error?.message ?? "no row"}; explicit: ${explicitInsert.error?.message ?? "no row"} [${process.env.NEXT_PUBLIC_SUPABASE_URL}] diagnostic: ${diag ?? diagError?.message ?? "unavailable"} session: ${user.id}`,
   };
 }
