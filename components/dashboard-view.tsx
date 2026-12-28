@@ -139,6 +139,8 @@ export default function DashboardView({
           </ul>
         )}
       </section>
+
+      <p className="mt-10 text-xs text-zinc-400">Build server-actions</p>
     </main>
   );
 }
