@@ -5,7 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { getSupabase } from "@/lib/supabase/client";
+import { saveDocument } from "@/app/documents/[id]/actions";
 
 type Document = {
   id: string;
@@ -21,7 +21,6 @@ type EditorContent = NonNullable<
 >;
 
 export default function DocumentEditor({ document }: { document: Document }) {
-  const supabase = getSupabase();
   const [title, setTitle] = useState(document.title);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -67,35 +66,21 @@ export default function DocumentEditor({ document }: { document: Document }) {
     const editsAtStart = editCountRef.current;
 
     try {
-      const { data, error: saveError } = await supabase
-        .from("documents")
-        .update({
-          title: titleRef.current,
-          content: editor.getJSON(),
-          version: previousVersion + 1,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", document.id)
-        .eq("version", previousVersion)
-        .select("version");
+      const result = await saveDocument({
+        id: document.id,
+        title: titleRef.current,
+        content: editor.getJSON(),
+        version: previousVersion,
+      });
 
-      if (saveError) {
+      if (!result.ok) {
         failedRef.current = true;
         setStatus("error");
-        setMessage(`Save failed: ${saveError.message}`);
+        setMessage(result.message);
         return;
       }
 
-      if (!data || data.length === 0) {
-        failedRef.current = true;
-        setStatus("error");
-        setMessage(
-          "This document was changed or you lost access. Reload to load the latest version."
-        );
-        return;
-      }
-
-      versionRef.current = data[0].version;
+      versionRef.current = result.version;
       const stillDirty = editCountRef.current !== editsAtStart;
       dirtyRef.current = stillDirty;
       setIsDirty(stillDirty);
@@ -108,7 +93,7 @@ export default function DocumentEditor({ document }: { document: Document }) {
     } finally {
       inFlightRef.current = false;
     }
-  }, [document.id, editor, supabase]);
+  }, [document.id, editor]);
 
   useEffect(() => {
     if (!dirtyRef.current || failedRef.current || !editor) return;

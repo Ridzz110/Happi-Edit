@@ -1,75 +1,41 @@
-"use client";
-
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import DocumentEditor from "@/components/document-editor";
-import { getSupabase } from "@/lib/supabase/client";
 
-type Document = {
-  id: string;
-  title: string;
-  content: unknown;
-  version: number;
-};
+export const dynamic = "force-dynamic";
 
-export default function DocumentPage() {
-  const params = useParams<{ id: string }>();
-  const id = params?.id;
-  const [document, setDocument] = useState<Document | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
+export default async function DocumentPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  useEffect(() => {
-    if (!id) return;
+  if (!user) redirect("/login");
 
-    let cancelled = false;
+  const { data: document } = await supabase
+    .from("documents")
+    .select("id,title,content,version")
+    .eq("id", id)
+    .maybeSingle();
 
-    async function load() {
-      const supabase = getSupabase();
-      const { data, error } = await supabase
-        .from("documents")
-        .select("id,title,content,version")
-        .eq("id", id)
-        .maybeSingle();
-
-      if (cancelled) return;
-
-      if (error || !data) {
-        setState("missing");
-        return;
-      }
-
-      setDocument(data);
-      setState("ready");
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
-
-  if (state === "loading") {
-    return (
-      <main className="mx-auto max-w-3xl px-6 py-10">
-        <p className="text-sm text-zinc-500">Loading…</p>
-      </main>
-    );
-  }
-
-  if (state === "missing" || !document) {
+  if (!document) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-10">
         <h1 className="text-lg font-semibold text-zinc-900">No access</h1>
         <p className="mt-2 text-sm text-zinc-500">
           This document does not exist, or you no longer have access to it.
         </p>
-        <Link
+        <a
           href="/dashboard"
           className="mt-4 inline-block text-sm font-medium text-zinc-900 underline"
         >
           Back to dashboard
-        </Link>
+        </a>
       </main>
     );
   }

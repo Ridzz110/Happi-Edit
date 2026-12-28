@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { signOut } from "@/app/dashboard/actions";
-import { getSupabase } from "@/lib/supabase/client";
+import { createDocumentAction, signOut } from "@/app/dashboard/actions";
 
 type DocItem = {
   id: string;
@@ -35,43 +34,15 @@ export default function DashboardView({
     setCreating(true);
     setCreateError(null);
 
-    const supabase = getSupabase();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const result = await createDocumentAction();
 
-    if (!user) {
-      router.push("/login");
-      return;
-    }
-
-    const insert = async () =>
-      supabase
-        .from("documents")
-        .insert({ title: "Untitled", owner_id: user.id })
-        .select("id")
-        .single();
-
-    let result = await insert();
-
-    if (result.error && /jwt|expired|session/i.test(result.error.message)) {
-      await supabase.auth.refreshSession();
-      result = await insert();
-    }
-
-    if (result.error || !result.data) {
-      console.error("Could not create document", result.error);
-      const detail = result.error
-        ? `${result.error.message} (code: ${result.error.code ?? "none"}${
-            result.error.details ? `; details: ${result.error.details}` : ""
-          }${result.error.hint ? `; hint: ${result.error.hint}` : ""})`
-        : "Insert returned no row and no error";
-      setCreateError(`Could not create a document: ${detail}`);
+    if ("error" in result) {
+      setCreateError(`Could not create a document: ${result.error}`);
       setCreating(false);
       return;
     }
 
-    router.push(`/documents/${result.data.id}`);
+    router.push(`/documents/${result.id}`);
   }
 
   return (
