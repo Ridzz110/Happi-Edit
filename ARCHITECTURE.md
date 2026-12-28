@@ -24,6 +24,10 @@ Next.js App Router + TypeScript, Tailwind/shadcn, Tiptap (StarterKit + Underline
 
 `INSERT ... RETURNING` is subject to the SELECT policy. The first SELECT policy used `can_read_document()`, which re-reads `documents` from inside a helper; the new row could be invisible to that helper, so the returning select failed with 42501. The current SELECT policy checks `owner_id = auth.uid()` directly and uses `has_share()` for shared users; `has_share()` reads only `document_shares`, not `documents`, so the new row is visible.
 
+## Import
+
+Files are parsed in the browser and stored as Tiptap JSON. `.txt` is escaped and split into paragraphs per line; `.md` uses `marked`; `.docx` uses `mammoth.convertToHtml` with `styleMap: ["u => u"]` so underlines survive. The browser build accepts an `ArrayBuffer`, and the unit test aliases that build so the test exercises the same path. `generateJSON` with StarterKit produces the document JSON, which the server action validates (`type: "doc"` and a content array) before inserting with the session user as owner. Unsupported, oversized, empty/unreadable, and content-free files fail before any insert. Titles come from the filename.
+
 ## Saving
 
 - Tiptap JSON is stored in `documents.content` (jsonb). Raw HTML is never stored or rendered.
@@ -41,4 +45,4 @@ Next.js App Router + TypeScript, Tailwind/shadcn, Tiptap (StarterKit + Underline
 ## Tests
 
 - `tests/rls/access.test.ts`: A/B/C access, sharing, editing by a recipient, blocked delete/re-share/owner change, share removal, and cleanup.
-- Import unit tests are still to come.
+- `tests/import/import.test.ts`: `.txt` line breaks/escaping, markdown headings/lists, a real `.docx` fixture (headings/lists/underline), and rejection of unsupported, oversized, empty/unreadable files.

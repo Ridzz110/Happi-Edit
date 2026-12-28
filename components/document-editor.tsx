@@ -2,7 +2,6 @@
 
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import SharePanel from "@/components/share-panel";
@@ -51,7 +50,7 @@ export default function DocumentEditor({
   const editCountRef = useRef(0);
 
   const editor = useEditor({
-    extensions: [StarterKit, Underline],
+    extensions: [StarterKit],
     content: document.content as EditorContent,
     immediatelyRender: false,
     editorProps: {

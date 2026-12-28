@@ -9,19 +9,23 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test:rls": "vitest run tests/rls/access.test.ts"
+    "test:rls": "vitest run tests/rls/access.test.ts",
+    "test:import": "vitest run tests/import/import.test.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
-    "@tiptap/extension-underline": "^3.35.3",
+    "@tiptap/core": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.96.0",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.4",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -35,6 +39,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

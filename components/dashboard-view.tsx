@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { createDocumentAction, signOut } from "@/app/dashboard/actions";
+import {
+  createDocumentAction,
+  createDocumentFromImportAction,
+  signOut,
+} from "@/app/dashboard/actions";
+import { parseFile } from "@/lib/import-file";
 
 type DocItem = {
   id: string;
@@ -27,17 +32,52 @@ export default function DashboardView({
 }: Props) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState<string | null>(null);
-  const error = createError ?? initialError;
+  const [creatingError, setCreatingError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const error = creatingError ?? initialError;
+
+  async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setImporting(true);
+    setImportError(null);
+
+    try {
+      const parsed = await parseFile(file);
+      const result = await createDocumentFromImportAction({
+        title: parsed.title,
+        content: parsed.content,
+      });
+
+      if ("error" in result) {
+        setImportError(`Could not import that file: ${result.error}`);
+        setImporting(false);
+        return;
+      }
+
+      router.push(`/documents/${result.id}`);
+    } catch (importErrorError) {
+      setImportError(
+        importErrorError instanceof Error
+          ? importErrorError.message
+          : "Could not import that file.",
+      );
+      setImporting(false);
+    }
+  }
 
   async function createDocument() {
     setCreating(true);
-    setCreateError(null);
+    setCreatingError(null);
 
     const result = await createDocumentAction();
 
     if ("error" in result) {
-      setCreateError(`Could not create a document: ${result.error}`);
+      setCreatingError(`Could not create a document: ${result.error}`);
       setCreating(false);
       return;
     }
@@ -76,14 +116,41 @@ export default function DashboardView({
       ) : null}
 
       <section className="mt-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
             My documents
           </h2>
-          <Button onClick={() => void createDocument()} disabled={creating}>
-            {creating ? "Creating…" : "New document"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={importing}
+            >
+              {importing ? "Importing…" : "Import file"}
+            </Button>
+            <Button onClick={() => void createDocument()} disabled={creating}>
+              {creating ? "Creating…" : "New document"}
+            </Button>
+          </div>
         </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".txt,.md,.docx"
+          className="hidden"
+          onChange={handleImportFile}
+        />
+
+        <p className="mt-2 text-xs text-zinc-500">
+          Import .txt, .md or .docx up to 2 MB as a new document.
+        </p>
+        {importError ? (
+          <p role="alert" className="mt-2 text-sm text-red-700">
+            {importError}
+          </p>
+        ) : null}
 
         {owned.length === 0 ? (
           <p className="mt-3 rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-sm text-zinc-500">
@@ -140,7 +207,7 @@ export default function DashboardView({
         )}
       </section>
 
-      <p className="mt-10 text-xs text-zinc-400">Build server-actions</p>
+      <p className="mt-10 text-xs text-zinc-400">Happy Edit</p>
     </main>
   );
 }

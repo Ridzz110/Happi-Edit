@@ -9,8 +9,7 @@ export async function signOut() {
   redirect("/login");
 }
 
-export async function createDocumentAction():
-  Promise<{ id: string } | { error: string }> {
+export async function createDocumentAction(): Promise<{ id: string } | { error: string }> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -18,23 +17,46 @@ export async function createDocumentAction():
 
   if (!user) return { error: "Not signed in. Please sign in again." };
 
-  const insert = (ownerId?: string) =>
-    supabase
-      .from("documents")
-      .insert(
-        ownerId ? { title: "Untitled", owner_id: ownerId } : { title: "Untitled" }
-      )
-      .select("id")
-      .single();
+  const { data, error } = await supabase
+    .from("documents")
+    .insert({ title: "Untitled" })
+    .select("id")
+    .single();
 
-  const defaultInsert = await insert();
-  if (!defaultInsert.error && defaultInsert.data) return { id: defaultInsert.data.id };
+  if (error) return { error: error.message };
+  if (!data) return { error: "Insert returned no row." };
 
-  const explicitInsert = await insert(user.id);
-  if (!explicitInsert.error && explicitInsert.data) return { id: explicitInsert.data.id };
+  return { id: data.id };
+}
 
-  const { data: diag, error: diagError } = await supabase.rpc("debug_document_insert");
-  return {
-    error: `Could not create a document. default: ${defaultInsert.error?.message ?? "no row"}; explicit: ${explicitInsert.error?.message ?? "no row"} [${process.env.NEXT_PUBLIC_SUPABASE_URL}] diagnostic: ${diag ?? diagError?.message ?? "unavailable"} session: ${user.id}`,
-  };
+function isTiptapDoc(value: unknown): value is { type: "doc"; content: unknown[] } {
+  if (typeof value !== "object" || value === null) return false;
+  const doc = value as { type?: unknown; content?: unknown };
+  return doc.type === "doc" && Array.isArray(doc.content);
+}
+
+export async function createDocumentFromImportAction(input: {
+  title: string;
+  content: unknown;
+}): Promise<{ id: string } | { error: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { error: "Not signed in. Please sign in again." };
+
+  const title = input.title.trim().slice(0, 200) || "Untitled";
+  if (!isTiptapDoc(input.content)) return { error: "Could not import that file." };
+
+  const { data, error } = await supabase
+    .from("documents")
+    .insert({ title, content: input.content })
+    .select("id")
+    .single();
+
+  if (error) return { error: error.message };
+  if (!data) return { error: "Insert returned no row." };
+
+  return { id: data.id };
 }
