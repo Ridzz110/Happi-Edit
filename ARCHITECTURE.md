@@ -1,0 +1,44 @@
+# Architecture
+
+## Priorities
+
+1. Correct access control through RLS, not hidden UI.
+2. Durable saves with conflict detection; the user's text is never dropped silently.
+3. A small end-to-end app over a broad half-finished one.
+4. Clear error messages for every expected failure.
+
+## Stack
+
+Next.js App Router + TypeScript, Tailwind/shadcn, Tiptap (StarterKit + Underline), Supabase Postgres/Auth with `@supabase/ssr`, Vitest, Vercel Hobby.
+
+## Access model
+
+- `profiles`: one row per auth user. Any signed-in user can read profiles — a demo tradeoff needed to resolve an email to an account for sharing. Recorded here rather than hidden.
+- `documents`: owner and shared users can select and update; only the owner can delete; inserts must set `owner_id = auth.uid()`. The update grant is column-level (`title`, `content`, `version`, `updated_at`), so `owner_id` cannot be changed through the API.
+- `document_shares`: the recipient and the owner can read; only the owner can delete. There is no insert policy — rows are created only by `share_document()`.
+- `share_document(doc_id, email)` is `security definer` with `set search_path = ''`. It resolves the email, checks the caller owns the document, and inserts the share. It is the only path that creates shares. Execution is revoked from `public`/`anon`.
+- Shared users can edit content/title/version but cannot delete, re-share, or change the owner; RLS and the column grants enforce this. The UI hides the share controls for non-owners, but the database rejects the operations anyway.
+- The owner removes access by deleting the share row through the owner-only delete policy. The server action returns a clear error when the caller is not the owner.
+
+## Why the documents policies look like this
+
+`INSERT ... RETURNING` is subject to the SELECT policy. The first SELECT policy used `can_read_document()`, which re-reads `documents` from inside a helper; the new row could be invisible to that helper, so the returning select failed with 42501. The current SELECT policy checks `owner_id = auth.uid()` directly and uses `has_share()` for shared users; `has_share()` reads only `document_shares`, not `documents`, so the new row is visible.
+
+## Saving
+
+- Tiptap JSON is stored in `documents.content` (jsonb). Raw HTML is never stored or rendered.
+- A save sends `version`, updates `where id = ? and version = ?`, and increments. Zero rows means a stale copy or lost access; the editor keeps the text on screen and asks the user to reload.
+- Only one save runs at a time; rename goes through the same save queue.
+
+## Tradeoffs and limits
+
+- Any signed-in user can read any profile (demo tradeoff).
+- No viewer/editor roles; shared users can edit.
+- No real-time collaboration, comments, version history, attachments, images, or tables.
+- Import is browser-side (mammoth/marked/`generateJSON`); limits are shown in the UI.
+- Accounts are seeded by hand; there is no signup.
+
+## Tests
+
+- `tests/rls/access.test.ts`: A/B/C access, sharing, editing by a recipient, blocked delete/re-share/owner change, share removal, and cleanup.
+- Import unit tests are still to come.

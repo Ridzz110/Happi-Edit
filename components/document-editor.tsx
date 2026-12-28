@@ -5,6 +5,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import SharePanel from "@/components/share-panel";
 import { saveDocument } from "@/app/documents/[id]/actions";
 
 type Document = {
@@ -14,13 +15,27 @@ type Document = {
   version: number;
 };
 
+type Share = { userId: string; email: string };
+
+type Props = {
+  document: Document;
+  shares: Share[];
+  isOwner: boolean;
+  ownerEmail: string;
+};
+
 type Status = "idle" | "saving" | "saved" | "error";
 
 type EditorContent = NonNullable<
   Parameters<typeof useEditor>[0]["content"]
 >;
 
-export default function DocumentEditor({ document }: { document: Document }) {
+export default function DocumentEditor({
+  document,
+  shares,
+  isOwner,
+  ownerEmail,
+}: Props) {
   const [title, setTitle] = useState(document.title);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
@@ -136,6 +151,13 @@ export default function DocumentEditor({ document }: { document: Document }) {
         onChange={(event) => handleTitleChange(event.target.value)}
         aria-label="Document title"
         className="mt-4 w-full bg-transparent text-2xl font-semibold text-zinc-900 outline-none placeholder:text-zinc-400"
+      />
+
+      <SharePanel
+        documentId={document.id}
+        shares={shares}
+        isOwner={isOwner}
+        ownerEmail={ownerEmail}
       />
 
       <div className="mt-3">

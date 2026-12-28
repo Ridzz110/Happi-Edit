@@ -19,7 +19,7 @@ export default async function DocumentPage({
 
   const { data: document } = await supabase
     .from("documents")
-    .select("id,title,content,version")
+    .select("id,title,content,version,owner_id")
     .eq("id", id)
     .maybeSingle();
 
@@ -40,5 +40,37 @@ export default async function DocumentPage({
     );
   }
 
-  return <DocumentEditor document={document} />;
+  const [{ data: shares }, { data: ownerProfile }] = await Promise.all([
+    supabase
+      .from("document_shares")
+      .select("user_id, profiles(email)")
+      .eq("document_id", id),
+    supabase.from("profiles").select("email").eq("id", document.owner_id).maybeSingle(),
+  ]);
+
+  const shareList = (shares ?? [])
+    .map(
+      (row: {
+        user_id: string;
+        profiles: { email: string } | { email: string }[] | null;
+      }) => {
+        const profile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+        return { userId: row.user_id, email: profile?.email ?? "" };
+      },
+    )
+    .filter((share) => share.email);
+
+  return (
+    <DocumentEditor
+      document={{
+        id: document.id,
+        title: document.title,
+        content: document.content,
+        version: document.version,
+      }}
+      shares={shareList}
+      isOwner={document.owner_id === user.id}
+      ownerEmail={ownerProfile?.email ?? user.email ?? ""}
+    />
+  );
 }

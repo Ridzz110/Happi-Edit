@@ -50,6 +50,7 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
   let editor: SupabaseClient;
   let stranger: SupabaseClient;
   let docId: string;
+  let bUserId: string;
 
   beforeAll(async () => {
     owner = await signIn(accounts.A.email!, accounts.A.password!);
@@ -94,6 +95,7 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
     });
     expect(error).toBeNull();
     expect(data).toBeTruthy();
+    bUserId = data as string;
   });
 
   it("B can read and edit A's document after sharing", async () => {
@@ -114,6 +116,41 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
     expect(updateError).toBeNull();
     expect(updated).toHaveLength(1);
     expect(updated?.[0].title).toBe("Edited by B");
+  });
+
+  it("B cannot remove A's share", async () => {
+    const { data, error } = await editor
+      .from("document_shares")
+      .delete()
+      .eq("document_id", docId)
+      .eq("user_id", bUserId)
+      .select("user_id");
+    expect(error).toBeNull();
+    expect(data ?? []).toHaveLength(0);
+
+    const { data: still } = await owner
+      .from("documents")
+      .select("id")
+      .eq("id", docId)
+      .single();
+    expect(still?.id).toBe(docId);
+  });
+
+  it("A removes B's access", async () => {
+    const { data, error } = await owner
+      .from("document_shares")
+      .delete()
+      .eq("document_id", docId)
+      .eq("user_id", bUserId)
+      .select("user_id");
+    expect(error).toBeNull();
+    expect(data).toHaveLength(1);
+  });
+
+  it("B loses access after removal", async () => {
+    const { data, error } = await editor.from("documents").select("id").eq("id", docId);
+    expect(error).toBeNull();
+    expect(data ?? []).toHaveLength(0);
   });
 
   it("B cannot delete A's document", async () => {

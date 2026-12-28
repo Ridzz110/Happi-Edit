@@ -43,3 +43,80 @@ export async function saveDocument(input: {
 
   return { ok: true, version: data[0].version };
 }
+
+export type ShareActionResult =
+  | { ok: true; userId: string }
+  | { ok: false; message: string };
+
+export type RemoveActionResult = { ok: true } | { ok: false; message: string };
+
+export async function shareDocumentAction(input: {
+  docId: string;
+  email: string;
+}): Promise<ShareActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { ok: false, message: "Not signed in. Please sign in again." };
+
+  const email = input.email.trim();
+  if (!email) return { ok: false, message: "Enter an email address." };
+
+  if (email.toLowerCase() === user.email?.toLowerCase()) {
+    return { ok: false, message: "You already own this document." };
+  }
+
+  const { data: userId, error } = await supabase.rpc("share_document", {
+    p_document_id: input.docId,
+    p_email: email,
+  });
+
+  if (error) {
+    if (error.message.includes("No account found")) {
+      return { ok: false, message: "No account found for that email." };
+    }
+    if (error.message.includes("do not own")) {
+      return { ok: false, message: "You can only share documents you own." };
+    }
+    if (error.message.includes("Not authenticated")) {
+      return { ok: false, message: "Not signed in. Please sign in again." };
+    }
+    return { ok: false, message: `Could not share: ${error.message}` };
+  }
+
+  return { ok: true, userId: userId as string };
+}
+
+export async function removeShareAction(input: {
+  docId: string;
+  userId: string;
+}): Promise<RemoveActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { ok: false, message: "Not signed in. Please sign in again." };
+
+  const { data, error } = await supabase
+    .from("document_shares")
+    .delete()
+    .eq("document_id", input.docId)
+    .eq("user_id", input.userId)
+    .select("user_id");
+
+  if (error) {
+    return { ok: false, message: `Could not remove access: ${error.message}` };
+  }
+
+  if (!data || data.length === 0) {
+    return {
+      ok: false,
+      message: "You can only remove access from documents you own.",
+    };
+  }
+
+  return { ok: true };
+}

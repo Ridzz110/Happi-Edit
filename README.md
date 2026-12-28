@@ -4,9 +4,9 @@ A lightweight collaborative document editor: Next.js (App Router, TypeScript), T
 
 ## Status
 
-Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, and debounced autosave with version checks.
+Working: email/password login, dashboard with My documents / Shared with me, Tiptap editor with the toolbar, debounced autosave with version checks, and sharing (share by email, list access, remove access).
 
-Not yet: sharing UI, .txt/.md/.docx import, and the rest of the test suite.
+Not yet: .txt/.md/.docx import, the remaining error states, and import unit tests.
 
 ## Testing
 
