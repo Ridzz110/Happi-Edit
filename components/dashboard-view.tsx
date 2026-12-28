@@ -61,11 +61,12 @@ export default function DashboardView({
 
     if (result.error || !result.data) {
       console.error("Could not create document", result.error);
-      setCreateError(
-        result.error
-          ? `Could not create a document: ${result.error.message}`
-          : "Could not create a document. Please try again."
-      );
+      const detail = result.error
+        ? `${result.error.message} (code: ${result.error.code ?? "none"}${
+            result.error.details ? `; details: ${result.error.details}` : ""
+          }${result.error.hint ? `; hint: ${result.error.hint}` : ""})`
+        : "Insert returned no row and no error";
+      setCreateError(`Could not create a document: ${detail}`);
       setCreating(false);
       return;
     }
