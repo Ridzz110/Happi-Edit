@@ -1,0 +1,159 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+function loadEnv() {
+  const path = resolve(process.cwd(), ".env.test.local");
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq).trim();
+    const value = trimmed.slice(eq + 1).trim().replace(/^"(.*)"$/, "$1");
+    if (key && !(key in process.env)) process.env[key] = value;
+  }
+}
+
+loadEnv();
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const accounts = {
+  A: { email: process.env.TEST_A_EMAIL, password: process.env.TEST_A_PASSWORD },
+  B: { email: process.env.TEST_B_EMAIL, password: process.env.TEST_B_PASSWORD },
+  C: { email: process.env.TEST_C_EMAIL, password: process.env.TEST_C_PASSWORD },
+};
+const ready = Boolean(
+  url &&
+    key &&
+    Object.values(accounts).every((account) => account.email && account.password),
+);
+
+function newClient() {
+  return createClient(url!, key!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+async function signIn(email: string, password: string) {
+  const client = newClient();
+  const { error } = await client.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(`Sign-in failed for ${email}: ${error.message}`);
+  return client;
+}
+
+describe.skipIf(!ready)("document access control (RLS)", () => {
+  let owner: SupabaseClient;
+  let editor: SupabaseClient;
+  let stranger: SupabaseClient;
+  let docId: string;
+
+  beforeAll(async () => {
+    owner = await signIn(accounts.A.email!, accounts.A.password!);
+    editor = await signIn(accounts.B.email!, accounts.B.password!);
+    stranger = await signIn(accounts.C.email!, accounts.C.password!);
+
+    const { data, error } = await owner
+      .from("documents")
+      .insert({ title: "RLS access test" })
+      .select("id")
+      .single();
+    if (error) throw error;
+    docId = data.id;
+  });
+
+  afterAll(async () => {
+    if (owner && docId) {
+      await owner.from("documents").delete().eq("id", docId);
+    }
+  });
+
+  it("owner creates a document and gets the row back (insert ... returning)", async () => {
+    const { data, error } = await owner
+      .from("documents")
+      .select("id, title")
+      .eq("id", docId)
+      .single();
+    expect(error).toBeNull();
+    expect(data?.title).toBe("RLS access test");
+  });
+
+  it("B cannot read A's document before sharing", async () => {
+    const { data, error } = await editor.from("documents").select("id").eq("id", docId);
+    expect(error).toBeNull();
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("A shares the document with B", async () => {
+    const { data, error } = await owner.rpc("share_document", {
+      p_document_id: docId,
+      p_email: accounts.B.email!,
+    });
+    expect(error).toBeNull();
+    expect(data).toBeTruthy();
+  });
+
+  it("B can read and edit A's document after sharing", async () => {
+    const { data: current, error: readError } = await editor
+      .from("documents")
+      .select("id, title, version")
+      .eq("id", docId)
+      .single();
+    expect(readError).toBeNull();
+    expect(current?.title).toBe("RLS access test");
+
+    const { data: updated, error: updateError } = await editor
+      .from("documents")
+      .update({ title: "Edited by B", version: (current!.version ?? 1) + 1 })
+      .eq("id", docId)
+      .eq("version", current!.version)
+      .select("id, title");
+    expect(updateError).toBeNull();
+    expect(updated).toHaveLength(1);
+    expect(updated?.[0].title).toBe("Edited by B");
+  });
+
+  it("B cannot delete A's document", async () => {
+    const { data, error } = await editor
+      .from("documents")
+      .delete()
+      .eq("id", docId)
+      .select("id");
+    expect(error).toBeNull();
+    expect(data ?? []).toHaveLength(0);
+  });
+
+  it("B cannot re-share A's document", async () => {
+    const { error } = await editor.rpc("share_document", {
+      p_document_id: docId,
+      p_email: accounts.C.email,
+    });
+    expect(error).not.toBeNull();
+  });
+
+  it("B cannot change the owner", async () => {
+    const {
+      data: { user },
+    } = await editor.auth.getUser();
+    const { data, error } = await editor
+      .from("documents")
+      .update({ owner_id: user!.id })
+      .eq("id", docId)
+      .select("id");
+
+    if (error) {
+      expect(error.code).toBe("42501");
+    } else {
+      expect(data ?? []).toHaveLength(0);
+    }
+  });
+
+  it("C still cannot read A's document", async () => {
+    const { data, error } = await stranger.from("documents").select("id").eq("id", docId);
+    expect(error).toBeNull();
+    expect(data ?? []).toHaveLength(0);
+  });
+});
