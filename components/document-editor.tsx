@@ -34,6 +34,7 @@ export default function DocumentEditor({ document }: { document: Document }) {
   const dirtyRef = useRef(false);
   const failedRef = useRef(false);
   const inFlightRef = useRef(false);
+  const editCountRef = useRef(0);
 
   const editor = useEditor({
     extensions: [StarterKit, Underline],
@@ -43,6 +44,7 @@ export default function DocumentEditor({ document }: { document: Document }) {
       attributes: { class: "editor-content" },
     },
     onUpdate: () => {
+      editCountRef.current += 1;
       dirtyRef.current = true;
       setIsDirty(true);
       setRevision((value) => value + 1);
@@ -62,6 +64,7 @@ export default function DocumentEditor({ document }: { document: Document }) {
     setMessage("");
 
     const previousVersion = versionRef.current;
+    const editsAtStart = editCountRef.current;
 
     try {
       const { data, error: saveError } = await supabase
@@ -93,9 +96,10 @@ export default function DocumentEditor({ document }: { document: Document }) {
       }
 
       versionRef.current = data[0].version;
-      dirtyRef.current = false;
-      setIsDirty(false);
-      setStatus("saved");
+      const stillDirty = editCountRef.current !== editsAtStart;
+      dirtyRef.current = stillDirty;
+      setIsDirty(stillDirty);
+      setStatus(stillDirty ? "idle" : "saved");
       setSaveNonce((value) => value + 1);
     } catch {
       failedRef.current = true;
@@ -114,6 +118,7 @@ export default function DocumentEditor({ document }: { document: Document }) {
   }, [revision, title, save, editor, saveNonce]);
 
   function handleTitleChange(value: string) {
+    editCountRef.current += 1;
     titleRef.current = value;
     setTitle(value);
     dirtyRef.current = true;
