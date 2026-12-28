@@ -77,7 +77,7 @@ export default function ImportDialog() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={<Button type="button" variant="outline" />}>
+      <DialogTrigger render={<Button type="button" variant="default" />}>
         Import file
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

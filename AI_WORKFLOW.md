@@ -49,7 +49,7 @@ Running log of the build. Record only what happened; TODO items are left for you
 ## Step 6 — dialogs, tests, delete, hydration
 
 - Added shadcn dialog/input/label/alert; `ShareDialog` (owner-only, email form, access list, remove, alerts) and `ImportDialog` (formats/2 MB, file picker, errors). Replaced the inline share panel/import UI.
-- Added RLS tests: A cannot share with an unknown email; B cannot save with a stale version (0 rows after A edits); owner can delete a document. The existing B cannot delete/re-share/change owner remains. Final: 14 RLS + 7 import = 21/21.
+- Added RLS tests: A cannot share with an unknown email; B cannot save with a stale version (0 rows after A edits); A cannot save after B removes A's access (0 rows after the share is deleted); owner can delete a document. The existing B cannot delete/re-share/change owner remains. Final: 15 RLS + 7 import = 22/22.
 - Added `DeleteDocumentButton` (warning dialog, destructive action) and `deleteDocumentAction` in the dashboard and document actions (delete where id + owner_id, 0 rows = permission error, revalidate dashboard). Dashboard rows and editor header show it for owners; shared users don't.
 - Fixed the hydration mismatch: dashboard dates used `toLocaleString()` (server US vs client local); replaced with a UTC date-only helper (`YYYY-MM-DD`) in both lists.
 - Committed `f630281` (dialogs/tests) and `87865c1` (hydration/delete).
@@ -71,7 +71,7 @@ Running log of the build. Record only what happened; TODO items are left for you
 
 ## Verification
 
-- `pnpm test:rls` 14/14, `pnpm test:import` 7/7, `pnpm test` 21/21.
+- `pnpm test:rls` 15/15, `pnpm test:import` 7/7, `pnpm test` 22/22.
 - lint/typecheck/build pass.
 - RLS tests run against the seeded Supabase project (accounts A/B/C); cleanup deletes the test doc.
 - The browser session was logged out; I did not click the share/import/delete dialogs. The actions/RLS are covered by tests; a final click-through is recommended.

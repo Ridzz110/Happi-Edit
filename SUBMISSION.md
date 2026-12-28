@@ -78,6 +78,6 @@ Demo accounts (demo-only): A owner `user1@gmail.com` / `zxcv1[]`; B editor `user
 - Open the live URL and log in with the demo accounts above.
 - Locally: `pnpm install`, copy `.env.example` to `.env.local`, then `pnpm dev`.
 - `pnpm test` needs `.env.test.local` with the Supabase URL/key and the three accounts for the RLS suite; `pnpm test:import` needs no env file.
-- The full suite is 21 tests (14 RLS + 7 import).
+- The full suite is 22 tests (15 RLS + 7 import).
 
 Upload these files to your Google Drive folder along with the live URL and video URL.

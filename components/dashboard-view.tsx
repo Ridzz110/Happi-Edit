@@ -115,7 +115,7 @@ export default function DashboardView({
               >
                 <Link
                   href={`/documents/${doc.id}`}
-                  className="min-w-0 flex-1 rounded px-1 py-1 hover:bg-zinc-50"
+                  className="min-w-0 flex-1 rounded px-1 py-1 hover:bg-pink-soft/40"
                 >
                   <span className="block text-sm font-medium text-zinc-900">
                     {doc.title}
@@ -151,7 +151,7 @@ export default function DashboardView({
               <li key={doc.id}>
                 <Link
                   href={`/documents/${doc.id}`}
-                  className="block px-4 py-3 hover:bg-zinc-50"
+                  className="block px-4 py-3 hover:bg-pink-soft/40"
                 >
                   <span className="block text-sm font-medium text-zinc-900">
                     {doc.title}

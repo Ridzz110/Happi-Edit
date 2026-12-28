@@ -193,6 +193,61 @@ describe.skipIf(!ready)("document access control (RLS)", () => {
     expect(data ?? []).toHaveLength(0);
   });
 
+  it("A cannot save after B removes A's access", async () => {
+    const { data: sharedDoc, error: createError } = await editor
+      .from("documents")
+      .insert({ title: "Lost access test" })
+      .select("id")
+      .single();
+    expect(createError).toBeNull();
+    expect(sharedDoc?.id).toBeTruthy();
+
+    const { data: aUserId, error: shareError } = await editor.rpc("share_document", {
+      p_document_id: sharedDoc!.id,
+      p_email: accounts.A.email!,
+    });
+    expect(shareError).toBeNull();
+    expect(aUserId).toBeTruthy();
+
+    const { data: aCurrent, error: aReadError } = await owner
+      .from("documents")
+      .select("version")
+      .eq("id", sharedDoc!.id)
+      .single();
+    expect(aReadError).toBeNull();
+
+    const aVersion = (aCurrent!.version ?? 1) + 1;
+
+    const { data: aUpdated, error: aUpdateError } = await owner
+      .from("documents")
+      .update({ title: "Edited before removal", version: aVersion })
+      .eq("id", sharedDoc!.id)
+      .eq("version", aCurrent!.version)
+      .select("id");
+    expect(aUpdateError).toBeNull();
+    expect(aUpdated).toHaveLength(1);
+
+    const { data: removed, error: removeError } = await editor
+      .from("document_shares")
+      .delete()
+      .eq("document_id", sharedDoc!.id)
+      .eq("user_id", aUserId)
+      .select("user_id");
+    expect(removeError).toBeNull();
+    expect(removed).toHaveLength(1);
+
+    const { data: stale, error: staleError } = await owner
+      .from("documents")
+      .update({ title: "Stale after removal", version: aVersion })
+      .eq("id", sharedDoc!.id)
+      .eq("version", aVersion)
+      .select("id");
+    expect(staleError).toBeNull();
+    expect(stale ?? []).toHaveLength(0);
+
+    await editor.from("documents").delete().eq("id", sharedDoc!.id);
+  });
+
   it("B cannot delete A's document", async () => {
     const { data, error } = await editor
       .from("documents")

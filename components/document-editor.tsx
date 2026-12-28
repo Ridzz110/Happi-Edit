@@ -132,7 +132,7 @@ export default function DocumentEditor({
       <div className="flex items-center justify-between gap-4">
         <a
           href="/dashboard"
-          className="text-sm text-zinc-500 hover:text-zinc-900"
+          className="text-sm text-matcha hover:text-matcha/80"
         >
           ← Dashboard
         </a>
@@ -145,14 +145,26 @@ export default function DocumentEditor({
               onSuccess={() => router.push("/dashboard")}
             />
           ) : null}
-          <span aria-live="polite" className="text-sm text-zinc-500">
-            {status === "saving"
-              ? "Saving…"
-              : status === "error"
-                ? "Error"
-                : isDirty
-                  ? "Unsaved"
-                  : "Saved"}
+          <span aria-live="polite" className="text-sm">
+            <span
+              className={
+                status === "saving"
+                  ? "text-pink-foreground"
+                  : status === "error"
+                    ? "text-red-700"
+                    : isDirty
+                      ? "text-amber-700"
+                      : "text-matcha"
+              }
+            >
+              {status === "saving"
+                ? "Saving…"
+                : status === "error"
+                  ? "Error"
+                  : isDirty
+                    ? "Unsaved"
+                    : "Saved"}
+            </span>
           </span>
         </div>
       </div>
@@ -240,7 +252,7 @@ function Toolbar({ editor }: { editor: Editor | null }) {
   const chain = () => editor.chain().focus();
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1.5">
+    <div className="flex flex-wrap items-center gap-1 rounded-md border border-pink-200 bg-pink-soft/40 px-2 py-1.5">
       {tool("B", editor.isActive("bold"), () => chain().toggleBold().run(), "Bold")}
       {tool("I", editor.isActive("italic"), () => chain().toggleItalic().run(), "Italic")}
       {tool(

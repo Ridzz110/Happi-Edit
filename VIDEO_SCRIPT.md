@@ -31,7 +31,7 @@ Demo accounts: A owner `user1@gmail.com` / `zxcv1[]`; B editor `userb@gmail.com`
 
 ## 4:00–4:40 — Key decisions
 
-"RLS is the access control, not hidden buttons. `share_document` is a security definer function and the only path that creates shares. Saves are version-checked; a stale save returns an error and keeps the user's text on screen. Imports parse in the browser to Tiptap JSON; raw HTML is never stored or rendered. The 2 MB/format limits are stated in the UI. Delete is owner-only with a confirmation. Dashboard dates are UTC date-only to avoid a hydration mismatch. Tests: 14 RLS cases and 7 import cases."
+"RLS is the access control, not hidden buttons. `share_document` is a security definer function and the only path that creates shares. Saves are version-checked; a stale save returns an error and keeps the user's text on screen. Imports parse in the browser to Tiptap JSON; raw HTML is never stored or rendered. The 2 MB/format limits are stated in the UI. Delete is owner-only with a confirmation. Dashboard dates are UTC date-only to avoid a hydration mismatch. Tests: 15 RLS cases and 7 import cases."
 
 ## 4:40–5:00 — AI use and close
 

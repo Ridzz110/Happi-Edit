@@ -43,6 +43,10 @@ Files are parsed in the browser and stored as Tiptap JSON. `.txt` is escaped and
 - A save sends `version`, updates `where id = ? and version = ?`, and increments. Zero rows means a stale copy or lost access; the editor keeps the text on screen and asks the user to reload.
 - Only one save runs at a time; rename goes through the same save queue.
 
+## Concurrency and lost access
+
+If a sharer's page is open when the owner removes their access, the next save still uses the old version, but the RLS update policy no longer allows the row, so it matches zero rows. The editor keeps the text on screen, shows the lost-access/reload message, and stops autosaving until reload. Saves committed before the removal remain; removal is not retroactive. An in-flight save racing the removal is ordered by the database: commit before the delete succeeds; after it, zero rows. The RLS test `A cannot save after B removes A's access` proves the zero-row outcome.
+
 ## Tradeoffs and limits
 
 - Any signed-in user can read any profile (demo tradeoff).
@@ -54,5 +58,5 @@ Files are parsed in the browser and stored as Tiptap JSON. `.txt` is escaped and
 
 ## Tests
 
-- `tests/rls/access.test.ts`: A/B/C access, sharing, editing by a recipient, blocked delete/re-share/owner change, share removal, unknown share email, stale-version save, owner delete, and cleanup (14 cases).
+- `tests/rls/access.test.ts`: A/B/C access, sharing, editing by a recipient, blocked delete/re-share/owner change, share removal, unknown share email, stale-version save, A cannot save after B removes access, owner delete, and cleanup (15 cases).
 - `tests/import/import.test.ts`: `.txt` line breaks/escaping, markdown headings/lists, a real `.docx` fixture (headings/lists/underline), and rejection of unsupported, oversized, empty/unreadable files (7 cases).

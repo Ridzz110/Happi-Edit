@@ -100,7 +100,7 @@ export default function ShareDialog({
 
   return (
     <Dialog>
-      <DialogTrigger render={<Button type="button" variant="outline" />}>
+      <DialogTrigger render={<Button type="button" variant="default" />}>
         Share
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">

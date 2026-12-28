@@ -37,7 +37,7 @@ TEST_C_PASSWORD=
 
 The test creates and deletes its own document and skips when the env file is missing. It uses the accounts above.
 
-`pnpm test:import` runs the import unit tests: `.txt` line breaks/escaping, markdown headings/lists, `.docx` headings/lists/underline (using `tests/fixtures/sample.docx`), and rejection of unsupported, oversized, empty/unreadable files. `pnpm test` runs both suites (21 tests currently: 14 RLS + 7 import).
+`pnpm test:import` runs the import unit tests: `.txt` line breaks/escaping, markdown headings/lists, `.docx` headings/lists/underline (using `tests/fixtures/sample.docx`), and rejection of unsupported, oversized, empty/unreadable files. `pnpm test` runs both suites (22 tests currently: 15 RLS + 7 import).
 
 ## Local development
 
