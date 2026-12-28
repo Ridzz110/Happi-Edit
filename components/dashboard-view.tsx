@@ -36,19 +36,41 @@ export default function DashboardView({
     setCreateError(null);
 
     const supabase = getSupabase();
-    const { data, error: insertError } = await supabase
-      .from("documents")
-      .insert({ title: "Untitled" })
-      .select("id")
-      .single();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    if (insertError || !data) {
-      setCreateError("Could not create a document. Please try again.");
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    const insert = async () =>
+      supabase
+        .from("documents")
+        .insert({ title: "Untitled", owner_id: user.id })
+        .select("id")
+        .single();
+
+    let result = await insert();
+
+    if (result.error && /jwt|expired|session/i.test(result.error.message)) {
+      await supabase.auth.refreshSession();
+      result = await insert();
+    }
+
+    if (result.error || !result.data) {
+      console.error("Could not create document", result.error);
+      setCreateError(
+        result.error
+          ? `Could not create a document: ${result.error.message}`
+          : "Could not create a document. Please try again."
+      );
       setCreating(false);
       return;
     }
 
-    router.push(`/documents/${data.id}`);
+    router.push(`/documents/${result.data.id}`);
   }
 
   return (
