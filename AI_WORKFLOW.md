@@ -64,6 +64,10 @@ Running log of the build. Record only what happened; TODO items are left for you
 - Replaced the dashboard's direct sign-out form with `SignOutDialog`: a warning dialog with Cancel/confirm; the confirm submits a form action to the existing `signOut` server action, which redirects to `/login`. Added `components/sign-out-dialog.tsx`; `dashboard-view` no longer imports `signOut` directly.
 - `pnpm lint`, `typecheck`, `build`, and `pnpm test` 22/22 pass.
 
+## Step 9 — grid background and tab icon
+- Added a subtle light-pink grid to the body via a `--grid-line` token and CSS gradients; the login/landing translucent tints let it show through while white cards/lists stay clean. Added `app/icon.svg`: a matcha rounded square with a light-pink H and a pink dot; Next uses it as the tab icon.
+- `pnpm lint`, `typecheck`, `build`, and `pnpm test` 22/22 pass.
+
 ## Rejected/changed
 
 - `0002`/`0003` diagnostics: kept `0002` (applied), removed `0003`, used `0004` for the real RLS fix.

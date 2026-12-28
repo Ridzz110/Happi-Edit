@@ -31,7 +31,7 @@ Only the owner can delete. The UI exposes a confirmation dialog on the dashboard
 
 ## UI and dialogs
 
-Share, import, and delete use shadcn Dialog components. The share dialog is owner-only: email form, access list, remove actions, and success/error alerts. The import dialog lists the supported formats and the 2 MB limit before a file is chosen, then parses and inserts. The delete dialog is a shared confirmation component used by the dashboard rows and editor header. Dashboard dates are UTC date-only so the server and client render the same string (hydration). Sign out opens a warning dialog with Cancel/confirm; the confirm submits the existing `signOut` server action, which redirects to `/login`.
+Share, import, and delete use shadcn Dialog components. The share dialog is owner-only: email form, access list, remove actions, and success/error alerts. The import dialog lists the supported formats and the 2 MB limit before a file is chosen, then parses and inserts. The delete dialog is a shared confirmation component used by the dashboard rows and editor header. Dashboard dates are UTC date-only so the server and client render the same string (hydration). Sign out opens a warning dialog with Cancel/confirm; the confirm submits the existing `signOut` server action, which redirects to `/login`. The app uses a subtle light-pink grid background and a custom matcha/pink H favicon.
 
 ## Import
 

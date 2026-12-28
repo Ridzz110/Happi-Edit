@@ -14,6 +14,7 @@ Demo accounts (demo-only): A owner `user1@gmail.com` / `zxcv1[]`; B editor `user
 - `app/documents/[id]/actions.ts`
 - `app/documents/[id]/page.tsx`
 - `app/globals.css`
+- `app/icon.svg`
 - `app/layout.tsx`
 - `app/login/actions.ts`
 - `app/login/page.tsx`

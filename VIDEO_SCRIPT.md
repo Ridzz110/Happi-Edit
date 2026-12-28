@@ -5,7 +5,7 @@ Demo accounts: A owner `user1@gmail.com` / `zxcv1[]`; B editor `userb@gmail.com`
 
 ## 0:00–0:25 — Intro
 
-[Screen: app landing/login] "Hi, this is Happy Edit, a lightweight collaborative document editor built with Next.js, Supabase, and Tiptap. I'll show the main flow, what works end to end, what I deliberately deprioritized, and the key decisions."
+[Screen: app landing/login] "Hi, this is Happy Edit, a lightweight collaborative document editor built with Next.js, Supabase, and Tiptap. The page uses a subtle grid background and a custom tab icon. I'll show the main flow, what works end to end, what I deliberately deprioritized, and the key decisions."
 
 ## 0:25–1:30 — Main flow
 
