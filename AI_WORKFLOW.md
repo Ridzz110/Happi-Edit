@@ -71,6 +71,9 @@ Running log of the build. Record only what happened; TODO items are left for you
 ## Step 10 — dashboard card backgrounds
 - Kept document rows white and gave the My documents/Shared with me panel cards and empty states solid white backgrounds so the body grid does not show through. Verified lint/typecheck/build/test 22/22.
 
+## Step 11 — white editor document
+- Gave the editor page a white rounded card with a zinc border, matching the dashboard document cards; the body grid now shows only around the document. Verified lint/typecheck/build/test 22/22.
+
 ## Rejected/changed
 
 - `0002`/`0003` diagnostics: kept `0002` (applied), removed `0003`, used `0004` for the real RLS fix.
