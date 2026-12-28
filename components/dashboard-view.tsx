@@ -96,15 +96,15 @@ export default function DashboardView({
         </div>
 
         {owned.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-sm text-zinc-500">
+          <p className="mt-3 rounded-lg border border-dashed border-zinc-300 bg-white px-4 py-6 text-sm text-zinc-500">
             No documents yet. Create one to get started.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-zinc-200 rounded-lg border border-zinc-200">
+          <ul className="mt-3 divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
             {owned.map((doc) => (
               <li
                 key={doc.id}
-                className="flex items-center justify-between gap-2 px-4 py-3"
+                className="flex items-center justify-between gap-2 bg-white px-4 py-3"
               >
                 <Link
                   href={`/documents/${doc.id}`}
@@ -135,13 +135,13 @@ export default function DashboardView({
         </h2>
 
         {shared.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-sm text-zinc-500">
+          <p className="mt-3 rounded-lg border border-dashed border-zinc-300 bg-white px-4 py-6 text-sm text-zinc-500">
             Nothing shared with you yet.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-zinc-200 rounded-lg border border-zinc-200">
+          <ul className="mt-3 divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
             {shared.map((doc) => (
-              <li key={doc.id}>
+              <li key={doc.id} className="bg-white">
                 <Link
                   href={`/documents/${doc.id}`}
                   className="block px-4 py-3 hover:bg-pink-soft/40"

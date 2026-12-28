@@ -68,6 +68,9 @@ Running log of the build. Record only what happened; TODO items are left for you
 - Added a subtle light-pink grid to the body via a `--grid-line` token and CSS gradients; the login/landing translucent tints let it show through while white cards/lists stay clean. Added `app/icon.svg`: a matcha rounded square with a light-pink H and a pink dot; Next uses it as the tab icon.
 - `pnpm lint`, `typecheck`, `build`, and `pnpm test` 22/22 pass.
 
+## Step 10 — dashboard card backgrounds
+- Kept document rows white and gave the My documents/Shared with me panel cards and empty states solid white backgrounds so the body grid does not show through. Verified lint/typecheck/build/test 22/22.
+
 ## Rejected/changed
 
 - `0002`/`0003` diagnostics: kept `0002` (applied), removed `0003`, used `0004` for the real RLS fix.
