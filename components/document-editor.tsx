@@ -128,7 +128,8 @@ export default function DocumentEditor({
   }
 
   return (
-    <div className="mx-auto max-w-3xl rounded-lg border border-zinc-200 bg-white px-6 py-8">
+    <div className="flex min-h-screen items-center justify-center px-6 py-10">
+      <div className="w-full max-w-3xl rounded-lg border border-zinc-200 bg-white px-6 py-8">
       <div className="flex items-center justify-between gap-4">
         <a
           href="/dashboard"
@@ -206,6 +207,7 @@ export default function DocumentEditor({
 
       <div className="mt-4">
         <EditorContent editor={editor} />
+      </div>
       </div>
     </div>
   );

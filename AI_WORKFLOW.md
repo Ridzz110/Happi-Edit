@@ -74,6 +74,9 @@ Running log of the build. Record only what happened; TODO items are left for you
 ## Step 11 — white editor document
 - Gave the editor page a white rounded card with a zinc border, matching the dashboard document cards; the body grid now shows only around the document. Verified lint/typecheck/build/test 22/22.
 
+## Step 12 — centered editor document
+- Wrapped the white editor card in a full-height flex container (`min-h-screen items-center justify-center`) so the document centers in the viewport; the grid shows around it. Verified lint/typecheck/build/test 22/22.
+
 ## Rejected/changed
 
 - `0002`/`0003` diagnostics: kept `0002` (applied), removed `0003`, used `0004` for the real RLS fix.
