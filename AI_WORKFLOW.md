@@ -53,7 +53,7 @@ Running log of the build. Record only what happened; TODO items are left for you
 - Added `DeleteDocumentButton` (warning dialog, destructive action) and `deleteDocumentAction` in the dashboard and document actions (delete where id + owner_id, 0 rows = permission error, revalidate dashboard). Dashboard rows and editor header show it for owners; shared users don't.
 - Fixed the hydration mismatch: dashboard dates used `toLocaleString()` (server US vs client local); replaced with a UTC date-only helper (`YYYY-MM-DD`) in both lists.
 - Committed `f630281` (dialogs/tests) and `87865c1` (hydration/delete).
-- `pnpm lint`, `typecheck`, `build`, and `pnpm test` (21/21) pass.
+- `pnpm lint`, `typecheck`, `build`, and `pnpm test` (22/22) pass.
 
 ## Step 7 — deliverables (this step)
 
