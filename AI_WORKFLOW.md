@@ -94,10 +94,3 @@ Running log of the build. Record only what happened; TODO items are left for you
 - The browser session was logged out; I did not click the share/import/delete dialogs. The actions/RLS are covered by tests; a final click-through is recommended.
 - Live deployment: redeployed by you from `main`; the workspace was not pushed.
 
-## Your TODOs (judgments left to you)
-
-- [ ] Fill the live Vercel URL and the walkthrough video URL.
-- [ ] Click through the share/import/delete/sign-out dialogs in a logged-in browser.
-- [ ] Decide whether the UTC date-only format is acceptable (vs. locale-aware).
-- [ ] Confirm the demo-only passwords in the README are appropriate for the assignment.
-- [ ] Review the delete UX/placement and dialog copy.
