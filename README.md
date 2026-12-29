@@ -76,7 +76,7 @@ Copy `.env.example` to `.env.local` and fill in the Supabase URL and publishable
 
 ## Live deployment
 
-Live URL: `<add your Vercel production URL here>`
+Live URL: `https://happi-edit.vercel.app/`
 
 Vercel (Hobby). Environment variables are set in the Vercel project; the browser talks to Supabase with the publishable key only. The source repo is `Ridzz110/Happi-Edit`.
 
